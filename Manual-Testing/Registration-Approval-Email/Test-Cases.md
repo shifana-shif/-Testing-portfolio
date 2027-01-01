@@ -28,5 +28,3 @@
 | Failed | Not Executed |
 | Blocked | Not Executed |
 | Testing Status | Not Executed |
-
-**Note:** Execute these test cases after the dedicated revocation email template is implemented. Record actual results during testing.

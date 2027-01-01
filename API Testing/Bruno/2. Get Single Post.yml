@@ -1,0 +1,37 @@
+info:
+  name: 2. Get Single Post
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: https://jsonplaceholder.typicode.com/posts/1
+  body:
+    type: json
+    data: |-
+      {
+        "id": 1,
+        "title": "Updated QA Testing",
+        "body": "Learning PUT API testing with Bruno",
+        "userId": 1
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status should be 200", function() {
+            expect(res.status).to.equal(200);
+        });
+
+        test("Title should be updated", function() {
+            expect(res.body.title).to.equal("Updated QA Testing");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
