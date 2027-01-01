@@ -1,0 +1,76 @@
+﻿Case,Test,First test,Retest
+TC-01,"registration page loads with title, logo and heading",Passed,Passed
+TC-02,"five ticket categories show the right price and open the right form",Passed,Passed
+TC-03,"clicking a category opens it and the back link returns",Passed,Passed
+TC-04,"policy links open working pages",Passed,Passed
+TC-05,"""Visit ... Website"" link leads to a website",Failed,Failed
+TC-06,"contact email and phone links are clickable links",Passed,Passed
+TC-07,"page starts with DOCTYPE (standards mode)",Failed,Passed
+TC-08,"all seven fields are present and marked required",Passed,Passed
+TC-09,"empty form is rejected with a message for every field",Passed,Passed
+TC-10,"each error message sits directly under its own field",Passed,Passed
+TC-11,"an error message clears once the field is corrected",Failed,Passed
+TC-12,"inline messages use friendly field names",Failed,Failed
+TC-13,"rejects two-letter name",Passed,Passed
+TC-14,"rejects spaces-only name",Passed,Passed
+TC-15,"rejects email without @",Passed,Passed
+TC-16,"rejects email without domain",Passed,Passed
+TC-17,"rejects email with double dot",Passed,Passed
+TC-18,"rejects email without a top-level domain",Failed,Passed
+TC-19,"rejects too-short phone",Passed,Passed
+TC-20,"rejects letters in phone",Passed,Passed
+TC-21,"rejects impossible Indian mobile",Passed,Passed
+TC-22,"rejects too-long phone",Passed,Passed
+TC-23,"rejects one-letter college",Passed,Passed
+TC-24,"rejects one-letter course",Passed,Passed
+TC-25,"rejects one-letter city",Passed,Passed
+TC-26,"rejects name of digits and symbols",Failed,Failed
+TC-27,"rejects city of digits",Failed,Failed
+TC-28,"phone error is written for visitors, not developers",Failed,Passed
+TC-29,"non-image ID file is rejected",Passed,Passed
+TC-30,"ID file over 5 MB is rejected",Passed,Passed
+TC-31,"accepts typed phone 9605012345",Passed,Passed
+TC-32,"accepts typed phone 96050 12345",Passed,Passed
+TC-33,"accepts typed phone +919605012345",Passed,Passed
+TC-34,"accepts a phone number filled in by the browser (autofill, no key presses)",Failed,Failed
+TC-35,"country selector changes the country and accepts a UAE number",Passed,Passed
+TC-36,"typing a phone number causes no script errors",Failed,Failed
+TC-37,"clicking a field label focuses its field",Failed,Passed
+TC-38,"invalid and empty coupon codes are refused and the total is unchanged",Passed,Passed
+TC-39,"valid data passes validation and goes on to order creation (order stubbed)",Passed,Passed
+TC-40,"ticket panel collapses and expands",Passed,Passed
+TC-41,"Student Pass: form, total and price breakdown are right",Failed,Passed
+TC-42,"Stall Entry Only: form, total and price breakdown are right",Passed,Passed
+TC-43,"Summit Premium: form, total and price breakdown are right",Failed,Passed
+TC-44,"Summit Pass: form, total and price breakdown are right",Passed,Passed
+TC-45,"Summit Plus: form, total and price breakdown are right",Passed,Passed
+TC-46,"/auth/register: every event year is 2027 and any month is January",Passed,Passed
+TC-47,"/student-pass: every event year is 2027 and any month is January",Passed,Passed
+TC-48,"/stall-entry: every event year is 2027 and any month is January",Passed,Passed
+TC-49,"/summit-premium: every event year is 2027 and any month is January",Passed,Passed
+TC-50,"/summit-pass: every event year is 2027 and any month is January",Passed,Passed
+TC-51,"/summit-plus: every event year is 2027 and any month is January",Passed,Passed
+TC-52,"/terms-and-conditions: every event year is 2027 and any month is January",Passed,Passed
+TC-53,"/cancellation-and-refund-policy: every event year is 2027 and any month is January",Passed,Passed
+TC-54,"/privacy-policy: every event year is 2027 and any month is January",Passed,Passed
+TC-55,"/logo-reveal-registration: every event year is 2027 and any month is January",Passed,Passed
+TC-56,"share description has a correctly spaced date",Failed,Passed
+TC-57,"payment provider is spelled ""Razorpay""",Failed,Passed
+TC-58,"category descriptions use consistent terms and punctuation",Failed,Failed
+TC-59,"terms: governing-law and payment clauses are complete sentences",Failed,Failed
+TC-60,"refund policy wording is clear",Failed,Failed
+TC-61,"contact details are not placeholders",Failed,Failed
+TC-62,"/auth/register fits a desktop screen (1366px)",Passed,Passed
+TC-63,"/auth/register fits a tablet screen (768px)",Passed,Passed
+TC-64,"/auth/register fits a mobile screen (390px)",Passed,Passed
+TC-65,"/auth/register fits a small-mobile screen (320px)",Passed,Passed
+TC-66,"/student-pass fits a desktop screen (1366px)",Passed,Passed
+TC-67,"/student-pass fits a tablet screen (768px)",Passed,Passed
+TC-68,"/student-pass fits a mobile screen (390px)",Passed,Passed
+TC-69,"/student-pass fits a small-mobile screen (320px)",Passed,Passed
+TC-70,"on mobile the fixed Pay Now bar does not hide the page footer",Failed,Passed
+TC-71,"success and confirmation message after payment (BLOCKED: needs a completed payment)",Blocked,Blocked
+TC-72,"event date on the confirmation page, ticket and email (BLOCKED: needs a completed payment)",Blocked,Blocked
+TC-73,"registered details are saved correctly (BLOCKED: needs a completed payment)",Blocked,Blocked
+TC-74,"duplicate email registration is prevented (BLOCKED: needs a completed payment)",Blocked,Blocked
+TC-75,"duplicate mobile registration is prevented (BLOCKED: needs a completed payment)",Blocked,Blocked

@@ -1,0 +1,13 @@
+{
+  "name": "kmts-registration-qa",
+  "private": true,
+  "version": "1.0.0",
+  "description": "End-to-end QA for the KMTS 2027 registration module",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
