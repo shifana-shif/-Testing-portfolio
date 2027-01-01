@@ -1,0 +1,14 @@
+{
+  "name": "kmts-admin-users-qa",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Read-only QA for the KMTS 2027 Admin Users page",
+  "scripts": {
+    "login": "node open-login.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "exceljs": "^4.4.0"
+  }
+}

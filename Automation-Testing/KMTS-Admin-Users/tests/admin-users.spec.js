@@ -1,0 +1,53 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const { BASE, TABS, attach, listUrl, read, exportFile } = require('../helpers/admin');
+const D = JSON.parse(fs.readFileSync('evidence/data.json')); const ALL = D.All.list.rows;
+const ids = r => r.map(x => x.id).sort(); const lc = s => (s || '').toLowerCase();
+const key = r => lc(`${r.name ?? r.Name}|${r.email ?? r.Email}`); const amt = s => Number(String(s ?? '').replace(/[^\d.]/g, '') || 0);
+const statusOf = r => D.Completed.list.rows.some(x => x.id === r.id) ? 'Completed' : 'Not completed';
+const match = (r, q) => [r.name, r.email, r.phone].some(v => lc(v).includes(lc(q)));
+let page;
+test.beforeAll(async () => { page = await attach(); }); test.afterAll(async () => { await page?.close(); });
+const go = async (st, q, extra = '') => { const r = await page.goto(listUrl(st, (q ? `&search=${encodeURIComponent(q)}` : '') + extra)); return { status: r.status(), ...(await read(page)) }; };
+const searchBox = async (q) => { await page.fill('[name=search]', q); await Promise.all([page.waitForNavigation(), page.press('[name=search]', 'Enter')]); return read(page); };
+
+test('UI-01 page loads with no errors', async () => { page.log.length = 0; const s = await go('entries-completed'); expect(s.status).toBe(200); expect(page.log).toEqual([]); });
+test('UI-02 columns, buttons, tabs, search and sort are shown', async () => {
+  const s = await go('entries-completed'); expect(s.heads.slice(0, 7).map(lc)).toEqual(['#', 'name', 'email', 'phone', 'entered at', 'ticket purchased', 'amount paid']);
+  await expect(page.getByRole('link', { name: 'Create User' })).toBeVisible(); await expect(page.locator('a.btn', { hasText: 'Export' })).toBeVisible(); await expect(page.locator('[name=search]')).toBeVisible(); await expect(page.locator('.data-table-sort-options button')).toBeVisible(); expect(s.tabs).toHaveLength(3); });
+test('UI-03 every row has a name, email, phone and date', () => { for (const r of ALL) for (const c of ['name', 'email', 'phone', 'entered at']) expect(r[c], `user ${r.id} ${c}`).toBeTruthy(); });
+test('UI-04 page does not scroll sideways at 768 px', async () => { await go('entries-completed'); await page.setViewportSize({ width: 768, height: 1024 }); await page.waitForTimeout(300); const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); await page.setViewportSize({ width: 1366, height: 768 }); expect(o).toBeLessThanOrEqual(0); });
+test('UI-05 footer event link has a destination', async () => { await go('entries-completed'); expect(await page.locator('footer a, .footer a').filter({ hasText: 'Summit 2027' }).first().getAttribute('href')).toBeTruthy(); });
+for (const t of Object.keys(TABS)) {
+  test(`FL-01 ${t}: badge, footer and rows agree`, () => { const l = D[t].list, n = Number(l.tabs.find(x => x.active).text.match(/\d+$/)[0]); expect(l.tabs.find(x => x.active).text).toContain(t); expect(l.rows).toHaveLength(n); expect(l.footers.every(f => f.includes(`of ${n} results`))).toBe(true); });
+  test(`FL-02 ${t}: rows fit the filter`, () => { for (const r of D[t].list.rows) if (t !== 'All') expect(r['ticket purchased'] !== '—', `user ${r.id}`).toBe(t === 'Completed'); });
+  test(`PG-01 ${t}: no duplicates, numbering continues, newest first`, () => { const L = D[t].list.rows; expect(new Set(ids(L)).size).toBe(L.length); L.forEach((r, i) => { expect(Number(r['#'])).toBe(i + 1); if (i) expect(+new Date(L[i - 1]['entered at'])).toBeGreaterThanOrEqual(+new Date(r['entered at'])); }); });
+  test(`EX-01 ${t}: file opens, name and columns`, () => { const x = D[t].ex; expect(x.name).toBe({ Completed: 'users-completed.xlsx', 'Not completed': 'users-not-completed.xlsx', All: 'users-all.xlsx' }[t]); expect(x.magic).toMatch(/^PK/); expect(x.heads).toEqual(['Name', 'Email', 'Phone', 'Registered at', 'Registered time', 'Ticket Purchased', 'Amount paid', 'Has payment?']); });
+  test(`EX-02 ${t}: same users as the page, none missing, repeated or from another status`, () => { expect(D[t].ex.rows.map(key).sort()).toEqual(D[t].list.rows.map(key).sort()); });
+  test(`EX-03 ${t}: tickets and amounts match`, () => { D[t].list.rows.forEach((r, i) => { const x = D[t].ex.rows[i]; expect(Number(x['Ticket Purchased'])).toBe(r['ticket purchased'] === '—' ? 0 : Number(r['ticket purchased'])); expect(Number(x['Amount paid'])).toBe(amt(r['amount paid'])); expect(x['Has payment?']).toBe(amt(r['amount paid']) ? 'Yes' : 'No'); }); });
+  test(`EX-04 ${t}: registration time matches the page`, () => { const off = D[t].list.rows.filter((r, i) => Math.abs(new Date(r['entered at'] + ' UTC') - new Date(D[t].ex.rows[i]['Registered at'])) > 60000); expect(off.length, 'rows whose exported time differs').toBe(0); });
+  test(`EX-05 ${t}: phone keeps the country code`, () => { expect(D[t].ex.rows.filter(x => !String(x.Phone).startsWith('+')).length, 'phones without +country code').toBe(0); });
+}
+test('FL-03 Completed and Not completed add up to All with no overlap', () => { expect([...ids(D.Completed.list.rows), ...ids(D['Not completed'].list.rows)].sort()).toEqual(ids(ALL)); });
+test('FL-04 tab clicks switch the list and All restores it', async () => { await go('entries-completed'); for (const t of ['Not completed', 'All']) { await page.locator('.card-header-tabs .nav-link').filter({ hasText: new RegExp(`^\\s*${t}`) }).click(); await page.waitForLoadState(); const s = await read(page); expect(s.footer).toContain(`of ${D[t].list.rows.length} results`); } });
+test('EX-06 the All export shows each user\'s status', () => { expect(D.All.ex.heads.some(h => /status/i.test(h))).toBe(true); });
+
+const u = ALL.find(r => /\s/.test(r.name) && statusOf(r) === 'Completed');
+for (const [n, q] of [['full name', u.name], ['partial name', u.name.slice(0, 5)], ['name in other case', u.name.toUpperCase()], ['email', u.email], ['full phone', u.phone], ['last phone digits', u.phone.slice(-5)]])
+  test(`SR-01 search by ${n}`, async () => { const want = ALL.filter(r => match(r, q)); await go('all'); let s = await searchBox(q); const got = [...s.rows]; const nx = s.pages.find(p => /next/.test(p.text)); if (nx) { await page.goto(nx.href); s = await read(page); expect(s.search).toBe(q); got.push(...s.rows); } expect(ids(got)).toEqual(ids(want)); });
+test('SR-02 clearing the search restores the list', async () => { await go('entries-completed', u.name); const s = await searchBox(''); expect(s.footer).toContain(`of ${D.Completed.list.rows.length} results`); });
+test('SR-03 search stays within the chosen status', async () => { const q = u.phone.slice(-10); for (const t of ['Completed', 'Not completed']) { const s = await go(TABS[t], q); expect(Number(s.footer.match(/of (\d+)/)[1])).toBe(D[t].list.rows.filter(r => match(r, q)).length); for (const r of s.rows) expect(statusOf(r)).toBe(t); } });
+test('SR-04 tab badges follow the search', async () => { const s = await go('all', u.name); expect(s.tabs.find(t => t.active).text).toMatch(new RegExp(` ${s.rows.length}$`)); });
+test('SR-05 % is searched as a plain character', async () => { const s = await go('all', '%'); expect(s.rows).toHaveLength(ALL.filter(r => match(r, '%')).length); });
+test('EX-07 export follows search and status together', async () => { for (const t of ['Completed', 'Not completed']) { const q = 'jia'; const s = await go(TABS[t], q); const x = await exportFile(page, `search-${TABS[t]}`); expect(x.rows.map(key).sort()).toEqual(s.rows.map(key).sort()); } });
+test('EX-08 export keeps the sort order', async () => { await page.goto(`${BASE}/admin/users?filter[ticket_status]=entries-not-completed&sort=-users.name`); const s = await read(page); const x = await exportFile(page, 'sorted'); expect(x.rows.map(key)).toEqual(s.rows.map(key)); });
+test('EX-09 user type and status filter the export together', async () => { let n = 0; for (const ty of ['attendee', 'student']) { await page.goto(`${BASE}/admin/users?filter[type][0]=${ty}&filter[ticket_status]=entries-completed`); const s = await read(page); const x = await exportFile(page, 'type-' + ty); expect(x.rows.length).toBe(Number(s.footer.match(/of (\d+)/)[1])); n += x.rows.length; } expect(n).toBe(D.Completed.list.rows.length); });
+test('PG-02 next, previous and page number work', async () => { await go('all'); const click = async n => { await page.locator('.pagination a', { hasText: n }).first().click(); await page.waitForLoadState(); return (await read(page)).footer; }; expect(await click('next')).toContain('21 to 40'); expect(await click('prev')).toContain('1 to 20'); expect(await click('3')).toContain('41 to'); });
+test('ED-01 search with no match explains there are no results', async () => { const s = await go('all', 'zz-no-such-user'); expect(s.rows).toHaveLength(0); expect(s.footer).not.toMatch(/Showing to of/); });
+test('ED-02 export with no match gives a valid file with headings only', async () => { await go('all', 'zz-no-such-user'); const x = await exportFile(page, 'empty'); expect(x.rows).toHaveLength(0); expect(x.heads).toHaveLength(8); });
+test('ED-03 special characters are handled safely', async () => { for (const q of ["'", '"><b id=qa-x>', 'x'.repeat(300)]) { const s = await go('all', q); expect(s.status).toBe(200); expect(await page.locator('#qa-x').count()).toBe(0); } });
+test('ED-04 page number past the end', async () => { const s = await go('all', '', '&page[number]=99'); expect(s.footer).not.toMatch(/Showing to of/); });
+test('ED-05 export needs a sign-in', async ({ playwright }) => { const c = await playwright.request.newContext(); const r = await c.get(`${BASE}/admin/users/export?filter[ticket_status]=all`, { maxRedirects: 0 }); expect(r.status()).toBe(302); expect(r.headers().location).toContain('admin-login'); await c.dispose(); });
+test('DT-01 event text says 22, 23 January 2027', async () => { await go('entries-completed'); expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toMatch(/22,\s?23 January 2027/); expect(await page.title()).toContain('2027'); });
+test('DT-02 registration dates are real past dates in one format', () => { for (const r of ALL) { expect(r['entered at']).toMatch(/^[A-Z][a-z]{2} \d{2}, \d{4} \d{2}:\d{2} [AP]M$/); expect(+new Date(r['entered at'])).toBeLessThanOrEqual(Date.now() + 60000); } });
+test('DT-03 details page shows payment time in the same zone and format', async () => { await page.goto(`${BASE}/admin/users/${D.Completed.list.rows[0].id}`); const t = await page.locator('.page-wrapper').innerText(); const m = t.match(/payment date\s+([^\n]+)/i)[1].trim(); expect(m).toMatch(/^[A-Z][a-z]{2} \d{2}, \d{4}/); });
