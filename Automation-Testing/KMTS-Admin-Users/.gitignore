@@ -4,3 +4,4 @@ downloads/
 evidence/
 test-results/
 playwright-report/
+.env
