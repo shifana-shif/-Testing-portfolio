@@ -1,0 +1,75 @@
+﻿Case,Test,Result,Bug
+SP-01,"all seven fields are present and marked required",Passed,
+SP-02,"empty form is rejected with a message for every field",Passed,
+SP-03,"each error message sits directly under its own field",Passed,
+SP-04,"an error message clears once the field is corrected",Passed,
+SP-05,"inline messages use friendly field names",Failed,BUG-02
+SP-06,"rejects two-letter name",Passed,
+SP-07,"rejects spaces-only name",Passed,
+SP-08,"rejects email without @",Passed,
+SP-09,"rejects email without domain",Passed,
+SP-10,"rejects email with double dot",Passed,
+SP-11,"rejects email without a top-level domain",Passed,
+SP-12,"rejects too-short phone",Passed,
+SP-13,"rejects letters in phone",Passed,
+SP-14,"rejects impossible Indian mobile",Passed,
+SP-15,"rejects too-long phone",Passed,
+SP-16,"rejects one-letter college",Passed,
+SP-17,"rejects one-letter course",Passed,
+SP-18,"rejects one-letter city",Passed,
+SP-19,"rejects name of digits and symbols",Failed,BUG-12
+SP-20,"rejects city of digits",Failed,BUG-12
+SP-21,"phone error is written for visitors, not developers",Passed,
+SP-22,"non-image ID file is rejected",Passed,
+SP-23,"ID file over 5 MB is rejected",Passed,
+SP-24,"accepts typed phone 9605012345",Passed,
+SP-25,"accepts typed phone 96050 12345",Passed,
+SP-26,"accepts typed phone +919605012345",Passed,
+SP-27,"accepts a phone number filled in by the browser (autofill, no key presses)",Failed,BUG-01
+SP-28,"country selector changes the country and accepts a UAE number",Passed,
+SP-29,"typing a phone number causes no script errors",Failed,BUG-04
+SP-30,"clicking a field label focuses its field",Passed,
+SP-31,"invalid and empty coupon codes are refused and the total is unchanged",Passed,
+SP-32,"valid data passes validation and goes on to order creation (order stubbed)",Passed,
+SP-33,"ticket panel collapses and expands",Passed,
+SP-34,"JPG and WebP student IDs are accepted",Passed,
+SP-35,"GIF, SVG and a PDF renamed to .png are rejected",Passed,
+SP-36,"a 4.9 MB ID is accepted and a 12 MB one gets a size message",Passed,
+SP-37,"the size message uses the same unit as the instructions (MB)",Failed,BUG-19
+SP-38,"accented, apostrophe, hyphen and Malayalam names are accepted",Passed,
+SP-39,"plus-addresses, capitals and surrounding spaces in the email are accepted",Passed,
+SP-40,"text over 255 characters is rejected in every text field",Passed,
+SP-41,"details stay in the form after a rejected submission",Passed,
+SP-42,"after a rejected submission the first wrong field is brought into view",Failed,BUG-18
+SP-43,"double-clicking Pay Now creates one order only",Passed,
+SP-44,"pressing Enter in a text field does not reload the page or lose data",Passed,
+SP-45,"pressing Enter in the coupon box applies the coupon; odd codes are refused safely",Passed,
+SP-46,"Tab moves through the fields in visual order",Passed,
+SP-47,"connection lost while checking details: clear message, button usable again",Passed,
+SP-48,"server error while checking details: clear message, button usable again",Passed,
+SP-49,"expired session: the request is retried once with the new token",Passed,
+SP-50,"connection lost while applying a coupon: message is written for visitors",Failed,BUG-17
+SP-51,"connection lost while creating the order: message is written for visitors",Failed,BUG-17
+SP-52,"page loads with title, heading and all images, without errors",Passed,
+SP-53,"every price on the page agrees: 1,694.92 + 305.08 GST = 2,000.00",Passed,
+SP-54,"every event year is 2027 and any month is January",Passed,
+SP-55,"back link, policy pages, Razorpay and Conference Prime links have working addresses",Passed,
+SP-56,"""Visit ... Website"" link leads to a website",Failed,BUG-05
+SP-57,"contact details are not placeholders",Failed,BUG-06
+SP-58,"""Including taxes"" is readable against its background (contrast 4.5:1)",Failed,BUG-20
+SP-59,"the coupon box has a label for screen readers",Failed,BUG-21
+SP-60,"desktop: the human check and Pay Now bar line up with the form",Failed,BUG-22
+SP-61,"fits a desktop screen (1366x768) with nothing cut off",Passed,
+SP-62,"fits a tablet screen (768x1024) with nothing cut off",Passed,
+SP-63,"fits a mobile screen (390x844) with nothing cut off",Passed,
+SP-64,"fits a small-mobile screen (320x640) with nothing cut off",Passed,
+SP-65,"fits a mobile-landscape screen (844x390) with nothing cut off",Passed,
+SP-66,"phone: the end of the page can be scrolled clear of the Pay Now bar",Passed,
+SP-67,"Firefox: typed student details pass validation and reach order creation (order stubbed)",Blocked,
+SP-68,"WebKit (Safari engine): typed student details pass validation and reach order creation (order stubbed)",Blocked,
+SP-69,"success and confirmation message after payment",Blocked,
+SP-70,"event date on the confirmation page, ticket and email",Blocked,
+SP-71,"registered details are saved correctly",Blocked,
+SP-72,"duplicate email registration is prevented",Blocked,
+SP-73,"duplicate mobile registration is prevented",Blocked,
+SP-74,"a valid coupon lowers the total correctly",Blocked,

@@ -1,0 +1,13 @@
+{
+  "name": "kmts-student-pass-qa",
+  "private": true,
+  "version": "1.0.0",
+  "description": "QA for the KMTS 2027 student pass page",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
