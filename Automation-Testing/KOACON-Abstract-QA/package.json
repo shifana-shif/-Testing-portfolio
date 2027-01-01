@@ -1,0 +1,3 @@
+{ "name": "koacon-abstract-qa", "private": true, "version": "1.0.0",
+  "scripts": { "login": "node open-login.js", "test": "playwright test --trace off" },
+  "devDependencies": { "@playwright/test": "^1.66.1" } }
